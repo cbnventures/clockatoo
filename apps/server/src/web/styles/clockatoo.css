@@ -778,10 +778,12 @@ html[data-theme="dark"] .geofence-map-attribution {
  */
 
 .banner {
+  min-width: 0;
   padding: var(--space-3) var(--space-4);
 
   font-size: var(--text-sm);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -1861,11 +1863,15 @@ html[data-theme="dark"] .location-map-attribution {
 
 .modal-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  min-width: 0;
   width: 100%;
   max-width: 35rem;
   max-height: 90vh;
   padding: var(--space-5);
+
+  overflow-wrap: anywhere;
 
   background: var(--color-surface);
   border: 1px solid var(--color-border);
