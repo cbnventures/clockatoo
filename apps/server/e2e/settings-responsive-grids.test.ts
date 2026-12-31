@@ -414,15 +414,22 @@ test('Settings views use multi-column grids on desktop and stack cleanly on mobi
       width: 375,
     });
 
-    const mobileStandardFilesBox: E2e_SettingsResponsiveGrids_Box = await page.locator('section.status-card', { hasText: 'Standard files' }).boundingBox();
-    const mobilePayrollPresetsBox: E2e_SettingsResponsiveGrids_Box = await page.locator('section.status-card', { hasText: 'Payroll presets' }).boundingBox();
+    await expect(page.getByRole('heading', { name: 'Payroll presets' })).toBeVisible();
+
+    await expect(async () => {
+      const mobileStandardFilesBox: E2e_SettingsResponsiveGrids_Box = await page.locator('section.status-card', { hasText: 'Standard files' }).boundingBox();
+      const mobilePayrollPresetsBox: E2e_SettingsResponsiveGrids_Box = await page.locator('section.status-card', { hasText: 'Payroll presets' }).boundingBox();
+
+      expect(mobileStandardFilesBox).not.toBeNull();
+
+      expect(mobilePayrollPresetsBox).not.toBeNull();
+
+      expect(mobilePayrollPresetsBox!['y']).toBeGreaterThanOrEqual(mobileStandardFilesBox!['y'] + mobileStandardFilesBox!['height'] - 5);
+
+      return;
+    }).toPass();
+
     const exportsOverflowMobile: E2e_SettingsResponsiveGrids_Bool = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-
-    expect(mobileStandardFilesBox).not.toBeNull();
-
-    expect(mobilePayrollPresetsBox).not.toBeNull();
-
-    expect(mobilePayrollPresetsBox!['y']).toBeGreaterThanOrEqual(mobileStandardFilesBox!['y'] + mobileStandardFilesBox!['height'] - 5);
 
     expect(exportsOverflowMobile).toBe(false);
 

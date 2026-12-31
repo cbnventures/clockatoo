@@ -603,6 +603,7 @@ html[data-theme="dark"] .geofence-map-attribution {
 
 .status-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-5);
@@ -858,7 +859,9 @@ html[data-theme="dark"] .geofence-map-attribution {
 
 .form-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+  min-width: 0;
 }
 
 .form-divider {
@@ -1984,7 +1987,10 @@ html[data-theme="dark"] .location-map-attribution {
 
 .mobile-card-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 1020px) {
