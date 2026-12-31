@@ -1,0 +1,136 @@
+---
+id: admin
+title: Administrators and Managers
+description: Complete the 4-step Setup Wizard, configure map geofences and per-person geofence overrides, edit the staff notice with live template variables, review shifts, and export payroll files in Clockatoo.
+sidebar_position: 1
+keywords:
+  - clockatoo
+  - geofence
+  - per-person geofence
+  - staff notice
+  - time entries
+  - pay periods
+  - payroll exports
+tags:
+  - features
+  - administration
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import { Frame, Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+import adminNoticeDark from './_assets_/admin-notice-dark.png';
+import adminNoticeLight from './_assets_/admin-notice-light.png';
+import adminOfficeDark from './_assets_/admin-office-dark.png';
+import adminOfficeLight from './_assets_/admin-office-light.png';
+import adminPeopleDark from './_assets_/admin-people-dark.png';
+import adminPeopleLight from './_assets_/admin-people-light.png';
+import adminTodayDark from './_assets_/admin-today-dark.png';
+import adminTodayLight from './_assets_/admin-today-light.png';
+
+An administrator sets up the office, staff, console users, and rules. Managers review punches, correct hours, approve timesheets, lock pay periods, and download payroll files.
+
+## Settings Layout
+
+Settings is organized into three groups:
+
+| Group             | Pages                                                        | Purpose                                                                                                                                                                                                                                                                                                                      |
+|-------------------|--------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Team**          | **People**, **Users**                                        | Manage employees who clock in with Name + PIN and their <Terminology title="Whether an employee uses the office geofence, a custom geofence, or anywhere" to="/docs/reference/terminology#check-in-and-access">per-person geofence</Terminology> rules (**People**) separately from managers and administrators (**Users**). |
+| **Workplace**     | **Finish setup**, **Office**, **Rules**, **Staff notice**    | Track 4-step setup readiness, configure company branding, map geofence, QR mode, time rules, and the published staff notice.                                                                                                                                                                                                 |
+| **Data & system** | **Photos & retention**, **Exports**, **History**, **System** | Manage evidence retention, legal holds, payroll export formats, audit history, Public URL, backups, and session timeout.                                                                                                                                                                                                     |
+
+## Set Up the Office (4-Step Setup Wizard)
+
+After creating the first administrator in [Quick Start](/docs/getting-started/quickstart/), Clockatoo opens a 4-step Setup Wizard (also accessible from **Settings → Finish setup**):
+
+1. **Company and time zone**: Enter the company name, choose the local office time zone, and optionally upload a company logo (PNG, JPEG, or WebP up to 1 MB, `16×16` to `2048×2048` px).
+2. **Pay period**: Choose **Weekly**, **Every 2 weeks**, **Twice a month (1st-15th, 16th-end)**, or **Monthly**. For weekly or every-two-weeks schedules, enter a real first day of a pay period.
+3. **Office location and radius**: Name the office and draw the office <Terminology title="The map boundary checked when a staff member punches in or out" to="/docs/reference/terminology#check-in-and-access">geofence</Terminology> on the interactive map:
+   - Use **Search office address** or pan and zoom (`+`/`−`, pinch, or double-tap) to find the office.
+   - Choose **Circle** to click or tap the map and place a pin, drag the center pin or edge handle, or adjust the **Office radius slider** (25 to 2,000 m in 5 m steps) and presets (`50 m`, `150 m`, `300 m`, `500 m`, `1000 m`).
+   - Or choose **Custom polygon** to click or tap 3 to 50 corners on the map, drag any corner handle, and use **Undo** or **Clear** as needed.
+   - Select **Save and continue** (or **Save location** under **Settings → Office**).
+4. **Publish staff notice**: Fill in the **Privacy contact**, **Timesheet contact**, optional **Alternative check-in option**, **Backup note**, and optional **Proxy or tunnel service**, review the live notice preview, acknowledge the legal disclaimer modal, and select **Publish staff notice**.
+
+You can update company branding, the map geofence, and static vs. <Terminology title="A live QR code on /display/qr that refreshes every 30 seconds" to="/docs/reference/terminology#check-in-and-access">rotating QR</Terminology> mode anytime under **Settings → Office**. Clockatoo verifies punches with optional geofencing, live punch photos, and optional rotating QR codes.
+
+<Frame caption="Settings → Office interactive map geofence editor with Circle and Custom polygon controls">
+  <ThemedImage sources={{ light: adminOfficeLight, dark: adminOfficeDark }} alt="Clockatoo Settings Office interactive map geofence editor showing Office name, Circle and Custom polygon tabs, address search, map with 150 m radius circle, and radius presets" width={1280} height={800} style={{ maxWidth: '100%', height: 'auto' }} />
+</Frame>
+
+## Edit and Publish the Staff Notice
+
+Under **Settings → Staff notice**, administrators configure the details and Markdown template that staff review before clocking in:
+
+1. Fill in **Privacy contact**, **Timesheet contact**, **Alternative check-in option (optional)**, **Proxy or tunnel service (optional)**, and **Backup note** (Option A or Option B with rolling days).
+2. Customize the notice body in the side-by-side **Notice template (Markdown)** editor. The **Template variables** sidebar next to the editor displays every live resolved value; click any variable token to insert it at the cursor, or select **Reset template** to restore the default wording.
+3. Select **Save details**, review the rendered **Preview**, and select **Publish notice** to create a new immutable UUID version. Changes to retention or check-in settings that affect the notice can publish a new version automatically.
+4. Under **Employee acknowledgments**, check whether each person is **Current** or **Pending** and select **View notice** on any acknowledged row to open a modal showing the exact published notice version they read and when they acknowledged it.
+
+<Frame caption="Settings → Staff notice side-by-side Markdown editor, clickable Template variables sidebar, and Preview header">
+  <ThemedImage sources={{ light: adminNoticeLight, dark: adminNoticeDark }} alt="Clockatoo Settings Staff notice page showing the Backup note selector, side-by-side Notice template Markdown editor, clickable Template variables sidebar with live values, and Preview header with Publish notice button" width={1280} height={800} style={{ maxWidth: '100%', height: 'auto' }} />
+</Frame>
+
+## Set Time and Approval Rules
+
+In **Settings → Rules**, check the <Terminology title="The span of dates covered by one payroll run" to="/docs/reference/terminology#payroll">pay period</Terminology> separately from the seven-day <Terminology title="The seven-day interval used to calculate weekly overtime" to="/docs/reference/terminology#payroll">workweek</Terminology> used for overtime.
+
+1. To change the workweek, choose its new start day and hour, enter a future start date and business reason, then select **Schedule workweek change**.
+2. Review weekly overtime, paid short breaks, meal breaks, automatic deductions, and rounding. Enter the effective workweek start and select **Save time rules for next workweek**. Check **Scheduled and dated rule versions** for the effective date.
+3. Under **Flags and approval**, decide whether employees must confirm hours. Check the missing clock-out threshold and how to handle blocked permissions, failed readings, and punches outside the geofence. Select **Save flags and approval**.
+
+## Add Staff and Console Users
+
+Clockatoo separates employees who punch in (**Settings → People**) from managers and administrators who sign in to the console (**Settings → Users**).
+
+### Add Employees and Per-Person Geofence Overrides (Settings → People)
+
+1. As an administrator, open **Settings → People** and select **Add person**. Enter the person's first and last names, **Check-in PIN (4–8 digits)**, **Check-in name (optional)**, and **Payroll ID (optional)**.
+2. Choose a **Location rule** for the person:
+   - **Use office geofence** (default): Checks punches against the main office geofence configured in **Settings → Office**.
+   - **Custom geofence**: Opens the interactive **Circle** or **Custom polygon** map picker so you can assign a dedicated site or branch geofence for that employee.
+   - **Anywhere / no geofence**: Allows remote, field, or traveling staff to punch from any location without triggering an outside-geofence flag.
+3. Select **Add person**. Active people must have distinct check-in names (defaulting to display name when blank), while different active people may share the same PIN.
+4. Select **Edit** on any employee row to update their **Payroll ID**, change or **Clear check-in PIN**, switch their per-person geofence override, set **Overtime eligible**, or assign a photo or location exemption without recording medical or religious details. Select **Save changes**.
+5. Have the employee test their name and PIN on [Clock In and Out](/docs/features/staff/) over HTTPS. An administrator can **Archive** a departing person to end their active check-in sessions and clear their PIN right away, or **Restore** them later.
+
+<Frame caption="Settings → People with staff check-in link, employee list, and per-person geofence rules">
+  <ThemedImage sources={{ light: adminPeopleLight, dark: adminPeopleDark }} alt="Clockatoo Settings People page listing employees with their check-in status, payroll IDs, and per-person geofence rules" width={1280} height={800} style={{ maxWidth: '100%', height: 'auto' }} />
+</Frame>
+
+### Add Managers and Administrators (Settings → Users)
+
+1. As an administrator, open **Settings → Users**. Enter **Display name** and **Username**, choose **Manager** or **Administrator**, and select **Add user**.
+2. Select **Password link** beside the new user and share it privately. The link works once for 15 minutes. After signing in, users can manage their password, username, passkeys, and authenticator under **Sign-in and security**.
+3. Use **Archive** to revoke a console user's active sessions, or **Restore** to reactivate them.
+
+## Review a Shift
+
+<Frame caption="The Today view showing active shifts, team status, and quick actions">
+  <ThemedImage sources={{ light: adminTodayLight, dark: adminTodayDark }} alt="Clockatoo Today console page showing who is clocked in, summary cards, and quick actions to add time or review shifts" width={1280} height={800} style={{ maxWidth: '100%', height: 'auto' }} />
+</Frame>
+
+1. Open **Today** to check who is clocked in, who is near overtime, and who needs review. For a missing shift, choose **Add time**, enter the type, date, times or hours, and a reason, then select **Add time**. For a shift still running after someone left, use **Clock out** with the actual end date, time, and reason, then select **Save clock-out**. Managers need another manager or an administrator to correct their own hours.
+2. In **Review**, filter by person, status, type, or dates. Select **Apply dates** after changing the date range. A refused attempt has no saved punch; verify the time worked before adding it.
+3. For a correct flagged punch, select **Accept**. Use **Accept selected** only when the same decision applies to every selected item. For a fix request, check the proposed time and **Approve** or **Decline** it.
+4. For a short meal break, choose **Pay this break** if the person worked through it. Choose **Keep unpaid: meal break, no work done** only after confirming they took the break.
+5. To correct a <Terminology title="The payable time created from a pair of punches or a manager's manual entry" to="/docs/reference/terminology#timekeeping">time entry</Terminology>, open the person's timesheet, choose **Edit** or **Void**, and record why. The original punch stays in place. Check **Changes** on the timesheet or **History** in **Settings** for the record.
+
+## Approve and Lock a Pay Period
+
+1. Open **Timesheets**, select the pay period, and open each person's sheet. Check regular hours, overtime, time off, and any workweek warnings. Use **Download draft PDF** for review before locking.
+2. Close open shifts and resolve flags and pending requests. If employee confirmation is enabled, verify confirmation status before locking.
+3. Select **Approve** for one sheet. If confirmation is optional, you can approve an unconfirmed sheet individually. **Approve all ready** includes only eligible sheets with recorded time and employee confirmation. Managers cannot approve their own hours; another manager or an administrator can approve them.
+4. Check **Needs approval**. Once everyone with time has approval and there are no unresolved items, select **Lock period**. Check the lock date before exporting.
+5. If a correction comes in later, an administrator can select **Reopen period**, enter the reason, and select **Reopen period** again. Correct the entry, check approvals, lock again, and replace the earlier payroll file. Use **Locked revisions** to distinguish versions.
+
+## Download Payroll Files
+
+Before exporting CSV, Excel, or a payroll preset, check **Payroll ID** in **Settings → People**. Every person in the export with more than zero total hours needs an ID, including for final pay. An administrator can add missing IDs with **Edit**. PDF timesheets do not require an ID.
+
+1. As an administrator, open **Settings → Exports**. Choose the Excel and PDF hours format, standard CSV date format, and PDF signature lines. Select **Save standard file options**. CSV hours always use two decimal places.
+2. If using QuickBooks Payroll, RUN Powered by ADP, or Paychex Flex, enable the matching preset, enter the service identifiers and hour codes it requests, and select **Save payroll presets**.
+3. As a manager or administrator, select the locked period in **Timesheets** and choose **Export**. Choose **Period totals CSV** for one total per person, **Workweek totals CSV** for weekly detail, **Daily lines CSV** for daily detail, or **Excel workbook (.xlsx)**. For a payroll preset, resolve any listed issues first.
+4. For a signed paper copy, open the person's locked sheet and choose **Download PDF**. For someone leaving before lock, use **Final-pay export (one approved person)** and select the approved person and format.
+5. Check the period, payroll IDs, and totals against the timesheets before importing the file into payroll. Clockatoo records downloads under **Recent exports for this period**. The payroll service calculates pay.

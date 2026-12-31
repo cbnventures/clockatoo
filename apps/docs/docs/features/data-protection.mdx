@@ -1,0 +1,96 @@
+---
+id: data-protection
+title: Data Protection
+description: Set retention periods, preserve evidence under a legal hold, export or delete punch evidence, investigate alerts, and restore a Clockatoo records backup.
+sidebar_position: 4
+keywords:
+  - clockatoo
+  - privacy
+  - retention
+  - legal holds
+  - backups
+  - restore
+tags:
+  - features
+  - data protection
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Clockatoo stores hours and approvals separately from punch photos and exact locations. A nightly records backup can recover a timesheet even after its punch photos have expired.
+
+## Before Collecting Photos or Locations
+
+A punch photo is a plain photo for a manager to review. Clockatoo does not detect, measure, or match faces, create biometric identifiers, perform liveness checks, or send pictures to an AI service. It reads location only at the <Terminology title="One clock-in or clock-out recorded at server time" to="/docs/reference/terminology#timekeeping">punch</Terminology> and never tracks staff between punches.
+
+:::caution
+Some laws, such as California's CCPA, may treat a photo used to confirm who someone is as biometric information even without face matching.
+
+This guide and the staff notice template are general information, not legal advice. Review the notice, collection settings, and retention periods with qualified counsel for each place staff work. Revisit that review before adding biometric features to a fork or plugin.
+:::
+
+## Set Retention Periods
+
+Managers can view **Photos & retention** in **Settings**. An administrator can make changes.
+
+1. Check **Require live punch photo** and **Require location reading at punch**. Both start on. For individual exemptions or per-person geofence overrides, use [People](/docs/features/admin/#add-employees-and-per-person-geofence-overrides-settings--people).
+2. Set how long to keep each kind of <Terminology title="Live punch photos and exact location coordinates stored separately from timesheets" to="/docs/reference/terminology#data-protection">evidence</Terminology>. Photos and exact locations each default to 90 days. You can set each <Terminology title="How long Clockatoo keeps evidence before nightly cleanup removes it" to="/docs/reference/terminology#data-protection">retention period</Terminology> separately from 1 to 365 days. The inside or outside geofence result can remain after coordinates expire.
+3. Set **Extra days for open review items** from 0 to 90. The default is 0. An open review alone does not preserve evidence indefinitely. Increasing retention will not extend an existing punch beyond the limits saved with it.
+4. Check the photo and location view log (365 days by default, 90 to 1,460 allowed) and refused-punch log (90 days by default, 30 to 365 allowed).
+5. Choose how long to keep hours, entries, approvals, and History. The default is 4 years. Clockatoo also offers longer periods and **Keep forever**. This setting describes the policy in the notice. Clockatoo does not automatically delete payroll records.
+6. Select **Save retention settings**. When shortening a period, check the counts for each type of deletion and the items protected by holds before choosing **Confirm and save**. Review the updated **Staff notice** after saving.
+
+Cleanup runs at 3:00 AM company time. **Run cleanup** under **Settings → System** applies the current limits immediately. It can permanently delete expired evidence.
+
+## What Gets Logged When a Punch Is Refused?
+
+Managers and administrators can check **Refused punches** in **Review** for the time, reason, and any known person details when a server-side refusal is logged. Some client-side blocks (such as missing camera/location permissions or an expired rotating QR scan before verification) stop before sending a punch, so they leave no refusal log entry. If an attempt is missing, ask the employee when they tried to punch and what appeared on screen.
+
+The refused-punch log follows its own retention period. Unless a legal hold applies, nightly cleanup removes expired refusal log entries on schedule.
+
+## Place or Lift a Legal Hold
+
+1. As an administrator, open **Settings → Photos & retention**. Under **Legal holds**, choose **One person** and select the person, or choose **Everyone (pause all cleanup)**.
+2. Enter the reason and select **Place legal hold**. Check that the hold is **Active** and that the preservation copy shows a filename and size.
+3. Protect the copy in `/data/held`. It contains the covered evidence available when the hold was placed. The <Terminology title="A preservation hold that copies covered evidence into /data/held and pauses deletion" to="/docs/reference/terminology#data-protection">legal hold</Terminology> also prevents cleanup and immediate deletion of covered evidence. It cannot recover anything already deleted.
+4. When authorized to end preservation, choose **Lift hold**, enter the reason, and select **Confirm lift hold**. Check the **Lifted** status. Clockatoo removes that hold's copy. Evidence past its limit can disappear at the next cleanup unless another hold covers it.
+
+## Export or Delete One Person's Evidence
+
+An administrator can open **Settings → People** and check the person's name before choosing either action.
+
+- **Export photos & locations**. Enter the reason and select **Download ZIP archive**. The archive includes a manifest of punch details and location readings, plus available photos. History records the reason. Restrict access to the file and track its deletion separately. Clockatoo cannot remove downloaded copies.
+- **Delete photos & locations now**. Check the person again and select **Delete photos & locations**. This permanently removes their punch photos and exact locations. Hours and change history remain. A legal hold covering the person blocks deletion.
+
+For hours and payroll files, use [Timesheets](/docs/features/admin/#download-payroll-files). For the difference between a punch and an entry, see [Terminology](/docs/reference/terminology/).
+
+## Check System Alerts and Session Timeout
+
+Open **Settings → System** as an administrator. System alert banners appear inside Clockatoo when a scheduled job fails or needs attention. Do not rely on an email or phone alert.
+
+- **Backup failed or overdue**. Check free space and write access to the backups folder. Run a backup and verify the new file. An overdue warning appears when the last successful run is more than 48 hours old.
+- **Evidence cleanup failed**. Check the storage mounts and permissions. Review retention and holds before running cleanup again.
+- **Database integrity check failed**. Preserve the current files before attempting repairs. **Check database** checks both databases. Clockatoo also schedules a weekly check for Sunday at 3:30 AM company time.
+- **Legal hold active**. Check the scope and preservation copy. Leave the hold active until authorized to lift it.
+
+Under **Access & sessions**, set **Manager and Admin idle sign-out (minutes)** from `15` to `720` (default `720`) and select **Save settings**. Staff Name + PIN check-in sessions on `/checkin` expire automatically after 5 minutes.
+
+## Back Up the Records
+
+1. In **Settings → System**, find **Backups** and select **Run backup now**. Check the result and look for `records-YYYY-MM-DD.sqlite` in `./data/backups` on the Docker host.
+2. Keep a protected copy of `./config` and `./data/backups` on a separate device. Use the completed dated database file for recovery. Avoid copying a running database as a standalone file.
+3. Exclude `./data/ephemeral` from long-term backups and snapshots. Handle `./data/held` separately under the active preservation instructions.
+
+The nightly job runs at 2:30 AM company time. Another run on the same date replaces that day's file. [`BACKUP_KEEP_DAYS`](/docs/getting-started/configuration/#keep-data-between-restarts) controls the number of dated copies kept locally, 14 by default. It does not prune copies you move elsewhere.
+
+## Restore a Records Backup
+
+Restoration is a Docker host operation. The dashboard and [API](/docs/reference/api/) can start backups, cleanup, and database checks. Neither offers a restore action.
+
+1. Test on an isolated host with the same Clockatoo image and a separate set of Compose folders. Keep staff off the test instance. Choose a known good dated copy and note which later punches and edits will need reconciliation.
+2. Before replacing a live instance, stop writes with `docker compose stop clockatoo` from the Compose directory. Preserve the original folders together under restricted access for rollback. Keep temporary evidence subject to its retention rules. Check for holds placed or lifted since the backup before proceeding.
+3. In the clean recovery folders, restore the matching configuration and keys. Start with an empty `./config/database` directory. Copy the selected dated file there as `records.sqlite`. Leave all old SQLite journal, `-wal`, and `-shm` files out.
+4. Use a fresh `./data/ephemeral` directory for this records-only recovery. Mixing newer evidence with older records can associate a photo with the wrong punch. Preserve held files separately and reconcile active holds with the restored records before resuming service.
+5. Check that the configured user can write to the mounted folders. Start the isolated instance with `docker compose up -d clockatoo`. Check [server health](/docs/reference/health/), sign in, and select **Check database**.
+6. Compare people, recent punches, locked periods, and **History** with known records. Verify access and console user changes since the backup. Account for missing time and any changes to holds or retention.
+7. For live recovery, repeat the tested restore with the production instance stopped and access restricted. Repeat the health, database, and record checks before reconnecting staff. If checks fail, stop the restored instance and keep the original set intact for rollback.

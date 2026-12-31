@@ -1,0 +1,236 @@
+---
+id: api
+title: API
+description: Use Clockatoo’s HTTP API with session cookies, CSRF tokens, PIN check-in tokens, and role checks for punches, reviews, and exports.
+sidebar_position: 1
+keywords:
+  - clockatoo
+  - api
+  - authentication
+  - sessions
+  - routes
+tags:
+  - reference
+  - api
+---
+
+Inspect a Clockatoo session and use the same HTTP routes as the web app.
+
+## Start a Session
+
+A first request to `GET /api/v1/session` works before sign-in. It sets the `clockatoo_csrf` cookie and returns fields including `needsFirstAdmin`, `insecureHttpBlocked`, `staff`, and `noticeAckRequired`.
+
+For writes, send the cookies, an `Origin` matching the request scheme, host, and port, and an `X-CSRF-Token` header matching the `clockatoo_csrf` cookie. These checks protect against cross-site requests and apply even to sign-in.
+
+### Example Sign-In
+
+Replace the example origin with your HTTPS address. This Bash example uses dummy credentials and prints only the sign-in HTTP status.
+
+```bash
+(
+  set +x
+  set -e
+  umask 077
+  origin='https://clock.example.com'
+  private=$(mktemp -d) || exit 1
+  [[ -n "$private" && -d "$private" ]] || exit 1
+  trap 'rm -f -- "$private/cookies" "$private/header" && rmdir -- "$private"' EXIT
+  jar="$private/cookies"
+
+  curl -q -fsS --cookie-jar "$jar" --output /dev/null "$origin/api/v1/session"
+  awk -F '\t' '$6 == "clockatoo_csrf" && length($7) {
+    print "X-CSRF-Token: " $7
+    exit
+  }' "$jar" > "$private/header"
+  [[ -s "$private/header" ]] || exit 1
+
+  curl -q -fsS --cookie "$jar" --cookie-jar "$jar" \
+    --header "@$private/header" --header "Origin: $origin" \
+    --header 'Content-Type: application/json' \
+    --output /dev/null --write-out 'HTTP %{http_code}\n' \
+    "$origin/api/v1/auth/sign-in" --data-binary @- <<'JSON'
+{"signInName":"example","password":"EXAMPLE_PASSWORD"}
+JSON
+)
+```
+
+The subshell deletes its private cookie jar and header file on exit. For real requests, supply JSON on standard input from a secure source instead of typing credentials into the shell.
+
+HTTP 200 can also mean a second factor is required. The example discards the response body, so a client completing sign-in needs to parse it privately before the temporary files are removed.
+
+If `secondFactorRequired` is true, post the returned `challengeId` and an authenticator or recovery `code` to `/api/v1/auth/login/second-factor`. Reuse the same cookie jar and request headers, saving the resulting `clockatoo_staff` cookie in the jar for console requests.
+
+## Request Limits and Errors
+
+| Endpoint scope                                       | Limit      | Notes                                                                                            |
+|------------------------------------------------------|------------|--------------------------------------------------------------------------------------------------|
+| Standard JSON routes                                 | 128 KiB    | Default body parser limit for `/api/v1/*`.                                                       |
+| `POST /api/v1/checkin/punch`, `POST /api/v1/punches` | 3 MiB JSON | Server timestamps punches and accepts a base64 JPEG in `photoBase64` up to 3,000,000 characters. |
+| `PUT /api/v1/settings/logo`                          | 1 MiB raw  | Raw PNG, JPEG, or WebP bytes validated by magic header (`16×16` to `2048×2048` px).              |
+
+- For `401`, check which session or token the route needs.
+- For `403 invalid_csrf`, refresh `/api/v1/session` and rebuild `X-CSRF-Token` from the cookie jar.
+- For `403 same_origin_required`, check the `Origin` header and [proxy headers](/docs/getting-started/configuration/#connect-a-reverse-proxy).
+- For `409 rotating_qr_active` on `GET /api/v1/office/qr-poster`, switch back to static QR mode or use `/display/qr`.
+- For `429`, wait before retrying.
+
+## Route Directory
+
+Prefix each path below with `/api/v1` and replace parameters such as `:id` with the relevant identifier. For example, period 12 uses `GET /api/v1/periods/12/timesheets`.
+
+The public [health check](/docs/reference/health/) sits outside this prefix.
+
+### Session and Sign-In
+
+```text
+GET /session
+POST /auth/first-admin
+POST /auth/sign-in
+POST /auth/login/second-factor
+POST /auth/passkeys/login/options
+POST /auth/passkeys/login/verify
+POST /auth/set-password
+POST /auth/sign-out
+```
+
+### Account Security
+
+Managers and administrators can change their own password or username, set up an authenticator, or register a passkey.
+
+```text
+GET /auth/security
+POST /auth/password
+POST /auth/username
+POST /auth/totp/setup
+POST /auth/totp/enable
+POST /auth/totp/disable
+POST /auth/recovery-codes
+POST /auth/passkeys/register/options
+POST /auth/passkeys/register/verify
+DELETE /auth/passkeys/:passkeyId
+```
+
+### Staff PIN Check-In
+
+The `/checkin` flow verifies an active person's name and 4–8 digit PIN to issue a short-lived (5-minute) check-in token. Notice acknowledgment accepts a published notice `version` UUID.
+
+```text
+GET /checkin/config
+POST /checkin/verify-pin
+POST /checkin/notice/acknowledge
+POST /checkin/punch
+GET /checkin/map/tiles/:z/:x/:y
+```
+
+### Live QR Display and Branding
+
+`/display/authorize` exchanges a revocable display link token for an `HttpOnly` display cookie. `/display/qr` accepts either a valid display cookie or a signed-in manager/administrator session.
+
+```text
+POST /display/authorize
+GET /display/qr
+GET /branding/logo
+PUT /settings/logo
+DELETE /settings/logo
+```
+
+### Office and Staff Notice
+
+Managers and administrators can read office details and the notice administration view. Only administrators can publish a notice (creating a new UUID version), change settings, or manage display links.
+
+```text
+GET /office
+PATCH /office/location
+GET /office/map/tiles/:z/:x/:y
+GET /office/map/geocode
+GET /office/qr-poster
+POST /office/display-link
+DELETE /office/display-link
+PATCH /settings
+GET /notice/current
+POST /notice/acknowledge
+GET /notice/admin
+POST /notice/publish
+```
+
+### People and Console Users
+
+Managers and administrators can list people. Only administrators can add or edit people (including check-in names, PINs, payroll IDs, and exemptions) or manage console users and password links.
+
+```text
+GET /people
+POST /people
+PATCH /people/:id
+GET /users
+POST /users
+PATCH /users/:id
+POST /users/:id/password-link
+```
+
+### Punches and Personal Hours
+
+`/my-time*` routes are session-authenticated API endpoints scoped to the signed-in person; Clockatoo doesn't expose a standalone staff browser UI for them. Access to punch photos and locations depends on the viewer and owner.
+
+```text
+GET /clock/status
+POST /punches
+GET /punches/:id/photo
+GET /punches/:id/location
+GET /my-time
+POST /my-time/confirm
+POST /my-time/fix-requests
+```
+
+### Daily Review and Corrections
+
+Managers and administrators can review shifts, resolve flagged items, and correct time entries.
+
+```text
+GET /today
+GET /review
+POST /review-items/:id/accept
+POST /review-items/:id/approve
+POST /review-items/:id/decline
+POST /review-items/bulk-accept
+GET /people/:id/timesheet
+POST /time-entries
+PATCH /time-entries/:id
+POST /time-entries/:id/clock-out
+POST /time-entries/:id/void
+GET /history
+```
+
+### Pay Periods and Exports
+
+Managers and administrators can review timesheets, approve hours, lock periods, and download exports. Only administrators can reopen a period or create a rules version.
+
+```text
+GET /periods
+GET /periods/:id/timesheets
+POST /periods/:id/people/:personId/approve
+POST /periods/:id/approve-ready
+POST /periods/:id/lock
+POST /periods/:id/reopen
+GET /periods/:id/exports
+POST /periods/:id/exports/download
+GET /exports/settings
+GET /rules
+POST /rules/versions
+```
+
+### Privacy and Maintenance
+
+Managers and administrators can read the privacy summary. All other routes in this group require an administrator.
+
+```text
+GET /privacy
+POST /privacy/retention-preview
+POST /privacy/legal-holds
+POST /privacy/legal-holds/:id/lift
+POST /people/:id/export-evidence
+POST /people/:id/delete-evidence
+GET /system
+POST /system/backup
+POST /system/cleanup
+POST /system/integrity-check
+```

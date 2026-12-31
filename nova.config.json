@@ -1,0 +1,864 @@
+{
+  "project": {
+    "name": {
+      "title": "Clockatoo",
+      "slug": "clockatoo"
+    },
+    "description": {
+      "short": "A self-hosted employee time clock that staff use from their phone's browser",
+      "long": "Staff clock in and out in their phone's browser or on a shared kiosk. Administrators can require a live photo or a location reading and set where staff can clock in. Managers fix mistakes with a written reason, approve hours, lock pay periods, and download timesheets and payroll files. It runs as one small Docker container with a built-in SQLite database."
+    },
+    "keywords": [
+      "time-clock",
+      "timesheet",
+      "employee",
+      "attendance",
+      "payroll",
+      "self-hosted",
+      "docker"
+    ],
+    "legalName": "CBN Ventures LLC",
+    "pronouns": "business",
+    "platforms": [
+      "nodejs",
+      "docker",
+      "web"
+    ],
+    "startingYear": 2026,
+    "license": "MIT"
+  },
+  "entities": [
+    {
+      "name": "CBN Ventures",
+      "email": "contact@cbnventures.io",
+      "url": "https://www.cbnventures.io/",
+      "roles": [
+        "author"
+      ]
+    },
+    {
+      "name": "Jacky Liang",
+      "email": "hello@mrjackyliang.com",
+      "url": "https://www.mrjackyliang.com/",
+      "roles": [
+        "contributor",
+        "supporter"
+      ]
+    }
+  ],
+  "emails": {
+    "bugs": "bugs@cbnventures.io"
+  },
+  "github": {
+    "owner": "cbnventures",
+    "repo": "clockatoo",
+    "topics": [
+      "time-clock",
+      "timesheet",
+      "time-tracking",
+      "employee-attendance",
+      "payroll",
+      "self-hosted",
+      "docker",
+      "typescript"
+    ],
+    "features": {
+      "issues": true,
+      "wiki": false,
+      "projects": false,
+      "discussions": false,
+      "sponsorships": true
+    },
+    "policies": {
+      "visibility": "public",
+      "defaultBranch": "main",
+      "mergeMethods": {
+        "merge": true,
+        "squash": true,
+        "rebase": true
+      },
+      "mergeCommit": {
+        "title": "merge-message",
+        "message": "pull-request-title"
+      },
+      "squashMerge": {
+        "title": "commit-or-pull-request-title",
+        "message": "commit-messages"
+      },
+      "autoDeleteHeadBranch": true,
+      "autoMerge": false,
+      "allowUpdateBranch": false,
+      "webCommitSignoffRequired": false
+    },
+    "security": {
+      "vulnerabilityAlerts": true,
+      "dependabotSecurityUpdates": false,
+      "secretScanning": true,
+      "pushProtection": true
+    },
+    "rulesets": {
+      "defaultBranch": {
+        "enforcement": "active",
+        "blockDeletions": true,
+        "blockForcePushes": true,
+        "requireLinearHistory": false,
+        "requireSignedCommits": true,
+        "requirePullRequest": false,
+        "requiredStatusChecks": [],
+        "requireBranchesToBeUpToDate": false
+      }
+    },
+    "actions": {
+      "enabled": true,
+      "allowedActions": "all",
+      "shaPinningRequired": false,
+      "defaultWorkflowPermissions": "read",
+      "canApprovePullRequestReviews": false,
+      "artifactRetentionDays": 7
+    },
+    "labels": [
+      {
+        "name": "bug",
+        "color": "d73a4a",
+        "description": "Something isn't working"
+      },
+      {
+        "name": "documentation",
+        "color": "0075ca",
+        "description": "Improvements or additions to documentation"
+      },
+      {
+        "name": "duplicate",
+        "color": "cfd3d7",
+        "description": "This issue or pull request already exists"
+      },
+      {
+        "name": "enhancement",
+        "color": "a2eeef",
+        "description": "New feature or request"
+      },
+      {
+        "name": "good first issue",
+        "color": "7057ff",
+        "description": "Good for newcomers"
+      },
+      {
+        "name": "help wanted",
+        "color": "008672",
+        "description": "Extra attention is needed"
+      },
+      {
+        "name": "invalid",
+        "color": "e4e669",
+        "description": "This doesn't seem right"
+      },
+      {
+        "name": "question",
+        "color": "d876e3",
+        "description": "Further information is requested"
+      },
+      {
+        "name": "wontfix",
+        "color": "ffffff",
+        "description": "This will not be worked on"
+      }
+    ],
+    "issueTemplate": {
+      "bugReportFields": [
+        "docker",
+        "web",
+        "screenshots"
+      ],
+      "customQuestions": {
+        "bug": [
+          {
+            "type": "dropdown",
+            "id": "affected-area",
+            "attributes": {
+              "label": "Affected Area",
+              "description": "Select the Clockatoo area involved.",
+              "options": [
+                "Punching and Clock Screen",
+                "Live Photo or Location",
+                "Office Networks and Remote Access",
+                "Sign-In and Passkeys",
+                "Shared Office Device (Kiosk)",
+                "Manager Review and Time Edits",
+                "Pay Periods and Approval",
+                "Exports (PDF, CSV, Excel)",
+                "Retention, Cleanup, and Legal Holds",
+                "Settings and Staff Notice",
+                "Backups and System",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "user-role",
+            "attributes": {
+              "label": "User Role",
+              "description": "Select the role used when this occurred.",
+              "options": [
+                "Staff",
+                "Manager",
+                "Admin",
+                "Shared Office Device",
+                "Not Applicable"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "access-method",
+            "attributes": {
+              "label": "Access Method",
+              "description": "Select how browsers connect to Clockatoo.",
+              "options": [
+                "Direct HTTP on Local Network",
+                "Reverse Proxy (HTTPS)",
+                "Cloudflare Tunnel",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": false
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "device-platform",
+            "attributes": {
+              "label": "Device Platform",
+              "description": "Select the device used to access Clockatoo.",
+              "options": [
+                "iPhone / iPad (iOS)",
+                "Android Phone / Tablet",
+                "Desktop Browser",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": false
+            }
+          }
+        ],
+        "feature": [
+          {
+            "type": "dropdown",
+            "id": "affected-area",
+            "attributes": {
+              "label": "Affected Area",
+              "description": "Select the Clockatoo area involved.",
+              "options": [
+                "Punching and Clock Screen",
+                "Live Photo or Location",
+                "Office Networks and Remote Access",
+                "Sign-In and Passkeys",
+                "Shared Office Device (Kiosk)",
+                "Manager Review and Time Edits",
+                "Pay Periods and Approval",
+                "Exports (PDF, CSV, Excel)",
+                "Retention, Cleanup, and Legal Holds",
+                "Settings and Staff Notice",
+                "Backups and System",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "user-role",
+            "attributes": {
+              "label": "User Role",
+              "description": "Select the role used when this occurred.",
+              "options": [
+                "Staff",
+                "Manager",
+                "Admin",
+                "Shared Office Device",
+                "Not Applicable"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          }
+        ],
+        "support": [
+          {
+            "type": "dropdown",
+            "id": "affected-area",
+            "attributes": {
+              "label": "Affected Area",
+              "description": "Select the Clockatoo area involved.",
+              "options": [
+                "Punching and Clock Screen",
+                "Live Photo or Location",
+                "Office Networks and Remote Access",
+                "Sign-In and Passkeys",
+                "Shared Office Device (Kiosk)",
+                "Manager Review and Time Edits",
+                "Pay Periods and Approval",
+                "Exports (PDF, CSV, Excel)",
+                "Retention, Cleanup, and Legal Holds",
+                "Settings and Staff Notice",
+                "Backups and System",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "user-role",
+            "attributes": {
+              "label": "User Role",
+              "description": "Select the role used when this occurred.",
+              "options": [
+                "Staff",
+                "Manager",
+                "Admin",
+                "Shared Office Device",
+                "Not Applicable"
+              ]
+            },
+            "validations": {
+              "required": true
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "access-method",
+            "attributes": {
+              "label": "Access Method",
+              "description": "Select how browsers connect to Clockatoo.",
+              "options": [
+                "Direct HTTP on Local Network",
+                "Reverse Proxy (HTTPS)",
+                "Cloudflare Tunnel",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": false
+            }
+          },
+          {
+            "type": "dropdown",
+            "id": "device-platform",
+            "attributes": {
+              "label": "Device Platform",
+              "description": "Select the device used to access Clockatoo.",
+              "options": [
+                "iPhone / iPad (iOS)",
+                "Android Phone / Tablet",
+                "Desktop Browser",
+                "Other"
+              ]
+            },
+            "validations": {
+              "required": false
+            }
+          }
+        ]
+      }
+    }
+  },
+  "dockerHub": {
+    "namespace": "cbnventures",
+    "repository": "clockatoo",
+    "visibility": "public",
+    "categories": [
+      "web-servers"
+    ]
+  },
+  "workflows": [
+    {
+      "template": "check-sponsor-gated-issues",
+      "name": "sponsor-check",
+      "triggers": [
+        "issue-comment",
+        "issues"
+      ],
+      "runsOn": "ubuntu-24.04",
+      "timeoutMinutes": 5
+    },
+    {
+      "template": "lock-inactive-issues",
+      "name": "lock-inactive",
+      "triggers": [
+        "schedule-weekly"
+      ],
+      "runsOn": "ubuntu-24.04",
+      "timeoutMinutes": 5
+    },
+    {
+      "template": "publish",
+      "name": "project",
+      "triggers": [
+        "release"
+      ],
+      "runsOn": "ubuntu-24.04",
+      "timeoutMinutes": 90,
+      "build": [
+        "./apps/docs"
+      ],
+      "deploy": [
+        {
+          "to": "docker-hub",
+          "path": "./"
+        },
+        {
+          "to": "ghcr",
+          "path": "./",
+          "with": {
+            "IMAGE_REPOSITORY": "clockatoo"
+          }
+        },
+        {
+          "to": "cloudflare-pages",
+          "path": "./apps/docs",
+          "artifact": "documentation"
+        }
+      ]
+    }
+  ],
+  "urls": {
+    "homepage": "https://clockatoo.cbnventures.io/",
+    "repository": "git+https://github.com/cbnventures/clockatoo.git",
+    "bugs": "https://github.com/cbnventures/clockatoo/issues",
+    "license": "https://github.com/cbnventures/clockatoo/blob/HEAD/LICENSE",
+    "logo": "https://clockatoo.cbnventures.io/images/logo.svg",
+    "documentation": "https://clockatoo.cbnventures.io/",
+    "docker": "https://hub.docker.com/r/cbnventures/clockatoo",
+    "fundSources": [
+      "https://github.com/sponsors/cbnventures",
+      "https://www.paypal.com/biz/profile/cbnventures"
+    ],
+    "privacyPolicy": "https://www.cbnventures.io/privacy/",
+    "termsOfUse": "https://www.cbnventures.io/terms/"
+  },
+  "readme": {
+    "badges": [
+      "docker-pulls",
+      "docker-image-size",
+      "github-release",
+      "github-top-language",
+      "github-license",
+      "coverage",
+      "funding"
+    ]
+  },
+  "workspaces": {
+    "./": {
+      "name": "clockatoo-project",
+      "role": "project",
+      "policy": "freezable"
+    },
+    "./apps/docs": {
+      "name": "clockatoo-docs",
+      "role": "docs",
+      "policy": "freezable"
+    },
+    "./apps/server": {
+      "name": "clockatoo-app-server",
+      "role": "app",
+      "policy": "trackable"
+    },
+    "./packages/docker": {
+      "name": "clockatoo-tool-docker",
+      "role": "tool",
+      "policy": "freezable"
+    }
+  },
+  "artifacts": {
+    "documentation": {
+      "build": [
+        "./apps/docs"
+      ],
+      "sources": [
+        {
+          "from": "./apps/docs/build",
+          "to": "./"
+        }
+      ]
+    }
+  },
+  "ignoreFiles": {
+    "./.gitignore": {
+      "bundles": [
+        "nova"
+      ],
+      "patterns": [
+        "/config/",
+        "/data/backups/",
+        "/data/ephemeral/",
+        "/data/held/"
+      ]
+    },
+    "./.dockerignore": {
+      "bundles": [
+        "nova"
+      ],
+      "patterns": [
+        ".changelog",
+        "apps/docs",
+        "assets",
+        "conventions",
+        "config",
+        "data/backups",
+        "data/ephemeral",
+        "data/held"
+      ]
+    }
+  },
+  "attributeFiles": {
+    "./packages/docker/.gitattributes": {
+      "bundles": [
+        "docker-scripts"
+      ],
+      "patterns": []
+    }
+  },
+  "agents": [
+    "claude-code",
+    "codex",
+    "gemini"
+  ],
+  "recipes": {
+    "docker": {
+      "sync-image": {
+        "enabled": true
+      }
+    },
+    "docker-hub": {
+      "sync-identity": {
+        "enabled": true
+      },
+      "sync-policies": {
+        "enabled": true
+      }
+    },
+    "github": {
+      "sync-actions": {
+        "enabled": true
+      },
+      "sync-features": {
+        "enabled": true
+      },
+      "sync-identity": {
+        "enabled": true
+      },
+      "sync-labels": {
+        "enabled": true
+      },
+      "sync-policies": {
+        "enabled": true
+      },
+      "sync-rulesets": {
+        "enabled": true
+      },
+      "sync-security": {
+        "enabled": true
+      }
+    },
+    "github-action": {
+      "sync-identity": {
+        "enabled": true
+      }
+    },
+    "license": {
+      "update-copyright": {
+        "enabled": true
+      }
+    },
+    "miscellaneous": {
+      "fix-markdown-tables": {
+        "enabled": true
+      },
+      "remove-operating-system-files": {
+        "enabled": true,
+        "settings": {
+          "linux": {},
+          "macos": {
+            "appleDouble": true,
+            "desktopServicesStore": true
+          },
+          "windows": {
+            "enhancedThumbnailDatabase": true,
+            "enhancedVistaThumbnailDatabase": true,
+            "thumbnailDatabase": true
+          }
+        }
+      },
+      "sync-versions": {
+        "enabled": true
+      }
+    },
+    "nova-config": {
+      "normalize-order": {
+        "enabled": true
+      }
+    },
+    "pfsense": {
+      "sync-identity": {
+        "enabled": true
+      }
+    },
+    "read-me": {
+      "update-badges": {
+        "enabled": true
+      },
+      "update-credits": {
+        "enabled": true
+      },
+      "update-documentation": {
+        "enabled": true
+      },
+      "update-header": {
+        "enabled": true
+      },
+      "update-introduction": {
+        "enabled": true
+      }
+    },
+    "tsconfig": {
+      "sync-references": {
+        "enabled": true
+      }
+    },
+    "xcodegen": {
+      "exclude-agent-folders": {
+        "enabled": true
+      }
+    },
+    "package-json": {
+      "./": {
+        "cleanup": {
+          "enabled": true,
+          "settings": {
+            "removeUnknownKeys": true,
+            "reorderKeys": true
+          }
+        },
+        "normalize-artifacts": {
+          "enabled": true
+        },
+        "normalize-bundler": {
+          "enabled": true
+        },
+        "normalize-dependencies": {
+          "enabled": true,
+          "settings": {
+            "pinDependencyVersions": true,
+            "pinDevDependencyVersions": true
+          }
+        },
+        "normalize-modules": {
+          "enabled": true
+        },
+        "normalize-tooling": {
+          "enabled": true
+        },
+        "sync-environment": {
+          "enabled": true,
+          "settings": {
+            "trackNodeLtsVersions": true
+          }
+        },
+        "sync-identity": {
+          "enabled": true
+        },
+        "sync-ownership": {
+          "enabled": true
+        }
+      },
+      "./apps/docs": {
+        "cleanup": {
+          "enabled": true,
+          "settings": {
+            "removeUnknownKeys": true,
+            "reorderKeys": true
+          }
+        },
+        "normalize-artifacts": {
+          "enabled": true
+        },
+        "normalize-bundler": {
+          "enabled": true
+        },
+        "normalize-dependencies": {
+          "enabled": true,
+          "settings": {
+            "pinDependencyVersions": true,
+            "pinDevDependencyVersions": true
+          }
+        },
+        "normalize-modules": {
+          "enabled": true
+        },
+        "normalize-tooling": {
+          "enabled": true
+        },
+        "sync-environment": {
+          "enabled": true,
+          "settings": {
+            "trackNodeLtsVersions": true
+          }
+        },
+        "sync-identity": {
+          "enabled": true
+        },
+        "sync-ownership": {
+          "enabled": true
+        }
+      },
+      "./apps/server": {
+        "cleanup": {
+          "enabled": true,
+          "settings": {
+            "removeUnknownKeys": true,
+            "reorderKeys": true
+          }
+        },
+        "normalize-artifacts": {
+          "enabled": true
+        },
+        "normalize-bundler": {
+          "enabled": true
+        },
+        "normalize-dependencies": {
+          "enabled": true,
+          "settings": {
+            "pinDependencyVersions": true,
+            "pinDevDependencyVersions": true
+          }
+        },
+        "normalize-modules": {
+          "enabled": true
+        },
+        "normalize-tooling": {
+          "enabled": true
+        },
+        "sync-environment": {
+          "enabled": true,
+          "settings": {
+            "trackNodeLtsVersions": true
+          }
+        },
+        "sync-identity": {
+          "enabled": true
+        },
+        "sync-ownership": {
+          "enabled": true
+        }
+      },
+      "./packages/docker": {
+        "cleanup": {
+          "enabled": true,
+          "settings": {
+            "removeUnknownKeys": true,
+            "reorderKeys": true
+          }
+        },
+        "normalize-artifacts": {
+          "enabled": true
+        },
+        "normalize-bundler": {
+          "enabled": true
+        },
+        "normalize-dependencies": {
+          "enabled": true,
+          "settings": {
+            "pinDependencyVersions": true,
+            "pinDevDependencyVersions": true
+          }
+        },
+        "normalize-modules": {
+          "enabled": true
+        },
+        "normalize-tooling": {
+          "enabled": true
+        },
+        "sync-environment": {
+          "enabled": true,
+          "settings": {
+            "trackNodeLtsVersions": true
+          }
+        },
+        "sync-identity": {
+          "enabled": true
+        },
+        "sync-ownership": {
+          "enabled": true
+        }
+      }
+    }
+  },
+  "environment": {
+    "project": {
+      "prefix": "PROJECT_"
+    },
+    "workspaces": {
+      "./": {
+        "prefix": "ROOT_"
+      },
+      "./apps/docs": {
+        "prefix": "DOCS_"
+      },
+      "./apps/server": {
+        "prefix": "SERVER_"
+      },
+      "./packages/docker": {
+        "prefix": "DOCKER_"
+      }
+    },
+    "workflows": {
+      "sponsor-check": {
+        "prefix": "SGS_"
+      }
+    }
+  },
+  "settings": {
+    "changelog": {
+      "workspaceOrder": [
+        "clockatoo-app-server",
+        "clockatoo-project",
+        "clockatoo-docs",
+        "clockatoo-tool-docker"
+      ]
+    },
+    "coverage": {
+      "minimum": 75
+    },
+    "lockStepVersioning": true,
+    "runWorkspaces": {
+      "cache": {
+        "enabled": true,
+        "directory": "./node_modules/.cache/nova/run-workspaces",
+        "scripts": [
+          "build",
+          "check"
+        ]
+      },
+      "concurrency": {
+        "build": 2,
+        "check": 2,
+        "deploy": 2
+      }
+    },
+    "versionStrategy": "semver"
+  }
+}

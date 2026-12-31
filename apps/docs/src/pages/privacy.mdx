@@ -1,0 +1,66 @@
+---
+title: Privacy Policy
+description: Review how Clockatoo handles workplace records and how the documentation website at clockatoo.cbnventures.io handles search and hosting.
+keywords:
+  - clockatoo
+  - privacy policy
+  - workplace records
+  - data retention
+tags:
+  - legal
+  - privacy
+---
+
+# Clockatoo: Privacy Policy Addendum
+
+**Effective Date:** December 31, 2026
+
+This Privacy Policy Addendum ("Addendum") supplements the CBN Ventures LLC Privacy Policy available at [cbnventures.io/privacy](https://www.cbnventures.io/privacy/) (the "General Policy"). It covers both **Clockatoo** (the "Software") and its documentation website at `https://clockatoo.cbnventures.io/` (the "Site"), which CBN Ventures LLC operates.
+
+Where this Addendum is silent, the General Policy applies. If this Addendum conflicts with the General Policy on a matter specific to Clockatoo or the Site, this Addendum controls.
+
+## Part A: The Software (Clockatoo)
+
+### 1. Software Overview and Data Not Collected
+
+Clockatoo runs entirely on infrastructure your employer controls. CBN Ventures LLC does not operate a hosted backend for Clockatoo, maintain your workplace account, or collect staff records, punch photos, locations, telemetry, usage metrics, or crash reports from your installation.
+
+CBN Ventures LLC does not sell, share, rent, or use Software data for targeted advertising or to train large language models or other AI models.
+
+### 2. Software Data Storage, Permissions, and Third-Party Services
+
+- **Workplace records:** Your employer manages staff profiles, console user accounts (including optional passkeys), shared kiosk displays, offices, and check-in rules (such as geofences and static or rotating QR codes). Clockatoo uses cookies for signed-in console sessions, kiosk displays, and security (such as CSRF protection). It records punch times on the server, hours, corrections and their reasons, approvals, pay periods, staff notice acknowledgments, and change history. Managers can export timesheets and payroll files.
+- **Camera, location, and QR checks:** When enabled, Clockatoo uses your browser's camera for one live photo, reads your location to check it against an office or per-person geofence, or verifies a static or rotating office QR code when you clock in or out. It does not record audio or track your location between punches. Authorized managers and administrators can review photos and locations, and Clockatoo logs those views.
+- **Punch photos:** Punch photos are plain photos for a manager to look at. Clockatoo does not detect, measure or match faces, and it creates no face templates or other biometric identifiers.
+- **Refused punches:** Clockatoo refuses punches that do not meet your employer's check-in requirements (such as a failed PIN, rate limit, required camera or location check, or invalid QR code). When it logs a refused attempt, it records the time and reason, along with the staff member when available. It stores the IP address separately when available and deletes it when the refusal log entry expires or the location retention period ends, whichever comes first.
+- **Local storage and deletion:** Clockatoo stores punch photos, exact locations, location accuracy, and IP addresses separately from hours and change history. Nightly cleanup deletes this evidence on your employer's schedule. Open reviews can extend retention, and legal holds pause deletion of covered records. Your employer controls backups, exports, and any separate copies kept under a legal hold.
+- **Third-party services:** By default, the Clockatoo server makes outbound requests only to fetch map tiles (OpenStreetMap by default, via `CLOCKATOO_MAP_TILES_URL`) for console and check-in map views and to look up office or geofence addresses (OpenStreetMap Nominatim by default, via `CLOCKATOO_GEOCODER_URL`) when a manager or administrator searches for an address. Clockatoo proxies these requests from the server without forwarding client IP addresses so browsers do not connect directly to those services, and your employer can configure self-hosted endpoints or disable both services entirely for offline deployments. The Clockatoo server makes no other outbound connections. A network provider your employer uses to route traffic may process requests and log connection details. If a manager opens a punch location in an external map service, that service receives the coordinates.
+- **Staff requests:** See your employer's staff notice for the settings and retention periods that apply to you. Contact the person named there about corrections, accommodations, or privacy requests for workplace records.
+
+## Part B: The Documentation Website (`clockatoo.cbnventures.io`)
+
+### 3. What the Site Does Not Collect
+
+The Site is separate from the Software. The Site has no user accounts, sign-up forms, comment boxes, or payment pages. The search box runs in your browser against a search index downloaded with the Site, so your searches are not sent to a search server.
+
+The Site does not load analytics or advertising tags.
+
+### 4. Hosting
+
+The Site is served by Cloudflare Pages. Like any web host, Cloudflare receives your IP address and basic request details (such as browser type and the page requested) to deliver the Site and protect it from abuse, under the [Cloudflare Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+
+## Part C: General Disclosures
+
+### 5. Children's Privacy
+
+Clockatoo and the Site are not directed to children under 13, and CBN Ventures LLC does not knowingly collect personal information from children under 13 (COPPA) or from minors under 18 (New York Child Data Protection Act). If you believe a minor has provided personal information to CBN Ventures LLC, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) and we will promptly delete it.
+
+### 6. Security and Data Breach Notification
+
+CBN Ventures LLC maintains reasonable safeguards appropriate to the architecture of Clockatoo and the Site, consistent with the New York SHIELD Act (N.Y. General Business Law Section 899-bb). In the unlikely event of a security incident affecting private information of New York residents held by CBN Ventures LLC, we will provide notification in accordance with N.Y. General Business Law Section 899-aa (within 30 days of discovery, as described in the General Policy).
+
+### 7. Changes and Contact
+
+CBN Ventures LLC may update this Addendum when data practices for Clockatoo or the Site change or legal obligations change. Material changes will be reflected by an updated effective date at the top of this page.
+
+For privacy questions, rights requests, or appeals, email [privacy@cbnventures.io](mailto:privacy@cbnventures.io) or use the contact details in the General Policy.

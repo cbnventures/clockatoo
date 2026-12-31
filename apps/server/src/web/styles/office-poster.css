@@ -1,0 +1,108 @@
+/**
+ * ============================
+ * Office Poster
+ * ============================
+ */
+
+.office-poster {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.office-poster-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-block-end: 1rem;
+
+  & > p {
+    flex: 1 1 16rem;
+    margin: 0;
+  }
+}
+
+.office-poster-sheet {
+  padding: clamp(1rem, 5vw, 3rem);
+
+  color-scheme: light;
+  color: #111111;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  background: #ffffff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  & > h1 {
+    margin: 0;
+
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    line-height: 1.1;
+  }
+
+  & > p {
+    margin: 0 0 0.5rem;
+  }
+
+  & > a {
+    color: inherit;
+  }
+}
+
+.office-poster-company {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.office-poster-qr {
+  display: block;
+  width: min(100%, 24rem);
+  height: auto;
+  margin: 1.5rem auto;
+}
+
+@page office-poster {
+  size: portrait;
+  margin: 16mm;
+}
+
+@media print {
+  .office-poster-controls {
+    display: none;
+  }
+
+  .office-poster {
+    width: 100%;
+    padding: 0;
+
+    page: office-poster;
+  }
+
+  .office-poster-sheet {
+    padding: 12mm 0 0;
+
+    border: 0;
+    break-inside: avoid;
+
+    & > h1 {
+      font-size: 40pt;
+    }
+  }
+
+  .office-poster-qr {
+    width: 100mm;
+    max-width: 100%;
+    margin-block: 10mm;
+  }
+}
+
+.office-poster-logo {
+  display: block;
+  max-width: 180px;
+  max-height: 48px;
+  margin: 0 auto 0.5rem;
+  object-fit: contain;
+}

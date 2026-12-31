@@ -1,0 +1,59 @@
+---
+id: staff
+title: Clock In and Out
+description: Sign in at /checkin with your name and PIN over HTTPS, acknowledge the staff notice, record a shift, and handle common check-in issues in Clockatoo.
+sidebar_position: 2
+keywords:
+  - clockatoo
+  - employees
+  - check-in
+  - pin
+  - punch photos
+  - https
+tags:
+  - features
+  - staff
+---
+
+import ThemedImage from '@theme/ThemedImage';
+import { Frame, Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+import staffCheckinLight from './_assets_/staff-checkin-light.png';
+import staffCheckinDark from './_assets_/staff-checkin-dark.png';
+
+Clock in and out from `/checkin` over HTTPS using your name and <Terminology title="A 4-8 digit code paired with a distinct active check-in name" to="/docs/reference/terminology#check-in-and-access">check-in PIN</Terminology>. You can use your own phone browser or a shared office device.
+
+## Sign In With Your Name and PIN
+
+1. Open `/checkin` over HTTPS, or scan the [office QR poster or live display screen](/docs/features/kiosk/).
+2. Enter your **Name** (your check-in name, or your display name if no separate check-in name was set) and your 4–8 digit **PIN**.
+3. Select **Continue**.
+
+<Frame caption="The staff Name and PIN check-in screen at /checkin">
+  <ThemedImage sources={{ light: staffCheckinLight, dark: staffCheckinDark }} alt="Clockatoo staff check-in screen with company header, live server clock, Name input, PIN input, and Continue button" width={1280} height={800} style={{ maxWidth: '100%', height: 'auto' }} />
+</Frame>
+
+Active staff must have distinct check-in names, while PINs can be shared across different active names. After you verify your name and PIN, your check-in session stays active for 5 minutes so shared devices reset cleanly for the next person.
+
+## Record a Shift
+
+1. If a <Terminology title="The published Markdown notice explaining what Clockatoo collects and how long it keeps data" to="/docs/reference/terminology#data-protection">staff notice</Terminology> appears, read it and select **I've read this**. Selecting **Skip for now** takes you to the punch screen; you still need to punch, and Clockatoo records that <Terminology title="One clock-in or clock-out recorded at server time" to="/docs/reference/terminology#timekeeping">punch</Terminology> at server time without a photo or location and flags it for review.
+2. On the punch screen, check your name and status (**Not clocked in** or **Clocked in since**).
+3. Complete any required checks shown on that screen:
+   - Under **Record your location**, select **Record location** (or **Retry location**).
+   - Under **Photo**, select **Open camera**, center yourself in the frame, and select **Take photo** (or **Retake photo**). Choose a spot where others will not appear in the picture.
+4. When clocking out, if you missed an unpaid meal break and the option appears, check **I did not take an unpaid meal break today**.
+5. Select **Clock in** or **Clock out**, wait for the confirmation screen, and verify the server-recorded time.
+
+Office settings, your <Terminology title="Whether you use the office geofence, a custom geofence, or anywhere" to="/docs/reference/terminology#check-in-and-access">per-person geofence</Terminology> rule, and individual exemptions determine whether a photo or location reading is required. Clockatoo checks location only at a punch. See [Data Protection](/docs/features/data-protection/) for what stays on file.
+
+## If You Can't Punch
+
+- **HTTPS required for camera or location**. Modern browsers block camera and location access on plain HTTP addresses. Confirm the URL starts with `https://` and tell your administrator if the link opens over `http://`. See [Troubleshooting](/docs/reference/troubleshooting/#camera-or-location-blocked-on-checkin-https-required).
+- **Scan the office screen**. When <Terminology title="A live QR code on /display/qr that refreshes every 30 seconds" to="/docs/reference/terminology#check-in-and-access">rotating QR</Terminology> mode is active, you must scan the live display screen for each visit. If the code expired (45 seconds maximum acceptance) or you opened `/checkin` directly, scan the live display again.
+- **Camera or location blocked**. Allow the requested permission in your browser settings and reload. If you cannot use the camera or location, follow the alternative listed in your staff notice.
+- **Outside the allowed area or no confirmation**. Re-enter your name and PIN on `/checkin` to check whether your status updated before trying again. A refused attempt adds no work hours. Tell your manager the time and message you saw.
+
+## Requesting Corrections
+
+Clockatoo does not have a standalone staff browser page for viewing past timesheets or submitting fix requests. If you missed a punch, forgot to report a missed break, or need a time correction, tell your manager the date, actual times, and reason so they can add or edit the entry in the console.

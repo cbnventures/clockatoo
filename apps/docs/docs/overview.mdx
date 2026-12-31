@@ -1,0 +1,48 @@
+---
+id: overview
+title: Overview
+description: Track shifts with Name and PIN check-in, map geofences, live photos, rotating QR codes, and local payroll exports with Clockatoo on your own Docker host.
+sidebar_position: 1
+keywords:
+  - clockatoo
+  - timekeeping
+  - time clock
+  - payroll
+  - docker
+tags:
+  - overview
+  - timekeeping
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Track working hours from the first clock-in to the payroll export.
+
+## What Is Clockatoo?
+
+Clockatoo is a self-hosted employee time clock that runs in one Docker container and stores records in SQLite on your own server.
+
+Staff open `/checkin` in a phone or shared office browser, enter their name and <Terminology title="A 4-8 digit code paired with a distinct active check-in name" to="/docs/reference/terminology#check-in-and-access">check-in PIN</Terminology>, and punch in or out. By default, Clockatoo asks for a live photo and a location reading at each <Terminology title="One clock-in or clock-out recorded at server time" to="/docs/reference/terminology#timekeeping">punch</Terminology>.
+
+Managers can look at the photo when they review a shift. Clockatoo does not detect, measure, or match faces.
+
+## How It Works
+
+1. An [administrator](/docs/features/admin/) completes the 4-step Setup Wizard (company and time zone, pay period, office geofence, and staff notice) and adds employees under **Settings → People** with distinct active check-in names, 4–8 digit PINs, and optional per-person <Terminology title="The map boundary checked when a staff member punches in or out" to="/docs/reference/terminology#check-in-and-access">geofence</Terminology> rules.
+2. [Staff](/docs/features/staff/) open `/checkin` over HTTPS—or scan the [office QR poster or live rotating QR display](/docs/features/kiosk/)—and enter their name and PIN to clock in or out.
+3. Clockatoo records the server time at each punch and checks any enabled geofence, live photo, or rotating QR requirements. A manager can correct payable hours with a written reason while keeping the original punches.
+4. Managers review flagged items, approve hours, lock the <Terminology title="The span of dates covered by one payroll run" to="/docs/reference/terminology#payroll">pay period</Terminology>, and download payroll files.
+
+## What You Need
+
+- A Linux Docker host (`amd64` or `arm64`) with persistent storage for records, backups, and [punch evidence](/docs/features/data-protection/).
+- An HTTPS web address (via a reverse proxy) that staff phones or a shared office tablet can reach. Browsers require HTTPS (a secure context) for camera and location capture on `/checkin`.
+- A browser with permission to use the camera and location when those checks are enabled.
+
+## Next Steps
+
+- **[Quick Start](/docs/getting-started/quickstart/)** — Pull `cbnventures/clockatoo:latest`, create the first administrator, and complete the 4-step Setup Wizard.
+- **[Configuration](/docs/getting-started/configuration/)** — Reverse proxy HTTPS setup, `PUBLIC_BASE_URL`, environment variables, and persistent storage.
+- **[Administrators and Managers](/docs/features/admin/)** — Office geofences, per-person geofence overrides, staff notice editing, reviews, and payroll exports.
+- **[Troubleshooting](/docs/reference/troubleshooting/)** — Resolve HTTPS camera/location prompts, setup codes, permissions, and rotating QR issues.
+- **[Terminology](/docs/reference/terminology/)** — Definitions for punches, time entries, geofences, notices, and pay periods.

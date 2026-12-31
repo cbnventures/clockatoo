@@ -1,0 +1,60 @@
+---
+id: health
+title: Health Checks
+description: Check server availability, interpret Docker health status and test the libraries inside the Clockatoo image.
+sidebar_position: 2
+keywords:
+  - clockatoo
+  - health
+  - selftest
+  - docker
+tags:
+  - reference
+  - health
+---
+
+Check whether Clockatoo answers requests and whether its database, photo and document tools work on your host.
+
+## Check the Server
+
+Run this on the Docker host. The endpoint accepts requests without sign-in.
+
+```bash
+curl -fsS http://127.0.0.1:22606/health
+```
+
+A running server returns HTTP 200 with this body.
+
+```json
+{"status":"ok"}
+```
+
+This response confirms the server can answer a request. It doesn't check database integrity, backup freshness or access from staff phones.
+
+## Read Docker Health Status
+
+```bash
+docker compose ps
+docker compose logs --tail 50 clockatoo
+```
+
+The image checks that the server process is up and that the local health endpoint returns a 2xx status within nine seconds. Docker sets a 30-second interval, a 10-second timeout, an 810-second startup grace period and three retries.
+
+- **Connection refused** can mean the server hasn't started. Check the logs for a port conflict, invalid setting or unwritable [data folder](/docs/getting-started/configuration/#keep-data-between-restarts).
+- **Healthy locally but unreachable from a phone** points to the path between the phone and server. Check the phone's network, HTTPS address and [proxy settings](/docs/getting-started/configuration/#connect-a-reverse-proxy).
+
+The logs can include the first administrator's setup code. Remove it before sharing excerpts.
+
+## Run the Self-Test
+
+From the directory containing `compose.yml`, run the self-test inside the running container.
+
+```bash
+docker compose exec -T clockatoo node /app/apps/server/build/bin/selftest.js
+```
+
+The command tests a temporary SQLite database and backup, photo re-encoding, PDF generation, spreadsheet creation and QR codes. It runs all five checks even if one fails.
+
+A successful run ends with `All 5 checks passed.` and exits with code 0. If any check fails, the report names the failed check and the command exits with code 1.
+
+For the live records and evidence databases, an administrator can run the separate [integrity check](/docs/reference/api/#privacy-and-maintenance), which runs SQLite's `PRAGMA quick_check` on both.

@@ -1,0 +1,55 @@
+---
+id: kiosk
+title: Shared Office Devices
+description: Set up static or rotating (30s) office QR codes, authorize a live /display/qr screen, and run Name and PIN check-in on shared devices.
+sidebar_position: 3
+keywords:
+  - clockatoo
+  - kiosk
+  - shared devices
+  - qr poster
+  - rotating qr
+tags:
+  - features
+  - kiosk
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Staff can clock in at `/checkin` over HTTPS from their own phone browser or from a shared office tablet. Each check-in uses a person's active name and 4–8 digit <Terminology title="A 4-8 digit code paired with a distinct active check-in name" to="/docs/reference/terminology#check-in-and-access">check-in PIN</Terminology>, stays verified for 5 minutes, and resets to the PIN screen for the next person.
+
+## Compare Static and Rotating QR Modes
+
+Administrators choose between two office QR modes under **Settings → Office → Office check-in QR poster**. Both modes build URLs from [Settings → System → Public URL](/docs/getting-started/configuration/#connect-a-reverse-proxy).
+
+| Mode                           | Rotation                                           | Printing                  | Scan behavior                                        | Best for                                                |
+|--------------------------------|----------------------------------------------------|---------------------------|------------------------------------------------------|---------------------------------------------------------|
+| **Static QR poster** (default) | None                                               | **Print poster** enabled  | Opens `/checkin` directly over HTTPS                 | Offices that prefer a printed wall sign                 |
+| **Rotating QR (30s)**          | Every 30 seconds (15-second grace, 45 seconds max) | **Print poster** disabled | Requires a fresh scan of `/display/qr` on each visit | Offices that want to prevent remote or saved-link scans |
+
+## Print a Static QR Poster
+
+1. As an administrator or manager, open **Settings → Office** and find **Office check-in QR poster**.
+2. Confirm **Static QR poster** is active and check the URL below the code. If it shows a local address or warning, have an administrator set [Public URL under Settings → System](/docs/getting-started/configuration/#connect-a-reverse-proxy) to your HTTPS origin.
+3. Select **Print poster** and place it near the entrance.
+4. Test the poster from a phone. Scanning opens `/checkin` over HTTPS; staff still enter their name and PIN and select **Clock in** or **Clock out**.
+
+## Set Up a Live Rotating QR Display
+
+When <Terminology title="A live QR code on /display/qr that refreshes every 30 seconds" to="/docs/reference/terminology#check-in-and-access">Rotating QR (30s)</Terminology> is active, printing is disabled because printed codes expire after 45 seconds. Display the live code on a dedicated screen at `/display/qr`.
+
+1. As an administrator, open **Settings → Office**, select **Rotating QR (30s)**, and confirm the switch.
+2. Check that [Public URL under Settings → System](/docs/getting-started/configuration/#connect-a-reverse-proxy) matches the HTTPS address staff phones reach.
+3. Choose how to authorize the display screen:
+   - **Dedicated display without an admin sign-in**: Select **Generate display link** (or **Rotate display link**), select **Copy link**, and open that `/display/qr#token=...` URL on the office display. Clockatoo exchanges the token for a revocable `HttpOnly` display cookie.
+   - **Signed-in console browser**: Select **Open live display** to open `/display/qr` using your active manager or administrator session.
+4. If a display is replaced or compromised, select **Revoke display link** (or **Rotate display link**) under **Settings → Office** to disconnect the old screen immediately.
+
+:::tip
+In rotating QR mode, staff who bookmark `/checkin` or wait more than 45 seconds after scanning see **Scan the office screen** and must scan the live display again before entering their name and PIN.
+:::
+
+## Record Time on a Shared Tablet or Without a Phone
+
+- **Shared office tablet**: Open `/checkin` over HTTPS on the tablet. Each employee enters their own [Name and PIN](/docs/features/staff/), completes any notice or capture prompt, and punches. The screen returns to the PIN form for the next person.
+- **No phone or tablet available**: Tell staff whom to contact at the start and end of a shift and include those instructions in **Alternative check-in option (optional)** under **Settings → Staff notice**. A manager can record a completed shift from **Today** using **Add time**, or end an open shift with **Clock out** and a written reason.

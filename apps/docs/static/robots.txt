@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clockatoo.cbnventures.io/sitemap.xml

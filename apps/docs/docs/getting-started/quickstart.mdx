@@ -1,0 +1,141 @@
+---
+id: quickstart
+title: Quick Start
+description: Run the prebuilt Clockatoo Docker image with Docker Compose or docker run, create the first administrator, complete the 4-step Setup Wizard, and prepare HTTPS check-in.
+sidebar_position: 1
+keywords:
+  - clockatoo
+  - quick start
+  - installation
+  - docker compose
+  - docker run
+  - setup code
+tags:
+  - getting-started
+  - installation
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Start Clockatoo from the prebuilt multi-platform Docker image and finish initial setup in a few minutes.
+
+## Prerequisites
+
+- **Docker Engine** — On Linux, for `amd64` or `arm64`, with port `22606` available.
+- **A user ID and group ID** — Clockatoo runs as `PUID` and `PGID` (both `1000` by default, from `1` through `60000`). The container starts as root so startup can prepare folder ownership and then drops the server to those IDs.
+- **HTTPS for staff check-in** — Modern browsers block camera and geolocation access on plain HTTP origins other than `localhost`. Put Clockatoo behind an HTTPS reverse proxy before staff punch in from phones or shared tablets.
+
+## Start Clockatoo
+
+Pull and run the prebuilt image (`cbnventures/clockatoo:latest`) from [Docker Hub](https://hub.docker.com/r/cbnventures/clockatoo):
+
+<Tabs groupId="deployment-method">
+  <TabItem value="compose" label="Docker Compose" default>
+
+    ```yaml title="compose.yml"
+    services:
+      clockatoo:
+        image: cbnventures/clockatoo:latest
+        container_name: clockatoo
+        environment:
+          BIND_ADDRESS: "127.0.0.1"
+          PGID: "1000"
+          PUBLIC_BASE_URL: "https://clock.example.com"
+          PUID: "1000"
+          TZ: "America/New_York"
+        network_mode: host
+        restart: always
+        user: "0:0"
+        volumes:
+          # Records database, signing keys, and company logo. Back this up.
+          - ./config:/config
+
+          # Expiring punch photos and locations. Exclude from long-term backups.
+          - ./data/ephemeral:/data/ephemeral
+
+          # Nightly dated records backups. Back this up off the host.
+          - ./data/backups:/data/backups
+
+          # Legal hold preservation copies.
+          - ./data/held:/data/held
+    ```
+
+    ```bash
+    docker compose up -d
+    ```
+
+  </TabItem>
+  <TabItem value="docker-run" label="docker run">
+
+    ```bash
+    docker run \
+      -d \
+      --name clockatoo \
+      --restart always \
+      --network host \
+      --user 0:0 \
+      -e BIND_ADDRESS=127.0.0.1 \
+      -e PGID=1000 \
+      -e PUBLIC_BASE_URL=https://clock.example.com \
+      -e PUID=1000 \
+      -e TZ=America/New_York \
+      -v ./config:/config \
+      -v ./data/ephemeral:/data/ephemeral \
+      -v ./data/backups:/data/backups \
+      -v ./data/held:/data/held \
+      cbnventures/clockatoo:latest
+    ```
+
+  </TabItem>
+</Tabs>
+
+Binding to `127.0.0.1` keeps Clockatoo reachable only on the host while a reverse proxy handles HTTPS traffic from staff devices. If you test directly on a local machine without a proxy, leave `BIND_ADDRESS` at `127.0.0.1` and open `http://localhost:22606/`.
+
+## Check That It Started
+
+Verify the local [health check](/docs/reference/health/) and container status:
+
+```bash
+curl -fsS http://127.0.0.1:22606/health
+```
+
+A running server returns `{"status":"ok"}`. You can also confirm Docker's health status with `docker inspect --format '{{.State.Health.Status}}' clockatoo`.
+
+## Create the First Administrator
+
+1. Read the container logs and copy the most recent <Terminology title="One-time code from the container log that creates the first administrator account" to="/docs/reference/terminology#check-in-and-access">setup code</Terminology> (valid for 30 minutes). Keep the code and logs private.
+
+```bash
+docker logs clockatoo
+```
+
+2. Open `http://localhost:22606/` in a browser on the host (or open your HTTPS reverse proxy URL). For a remote server without HTTPS configured yet, forward port `22606` over SSH:
+
+```bash
+ssh -N -L 22606:127.0.0.1:22606 user@your-server
+```
+
+3. Enter the **One-time code**, **Username**, **Password** (12 to 256 characters), and **Confirm password**, then create the account.
+
+If the container restarts before you finish creating the account, a new setup code replaces the previous one.
+
+## Complete the 4-Step Setup Wizard
+
+Right after creating the first administrator, Clockatoo opens a guided 4-step Setup Wizard:
+
+1. **Step 1 of 4 — Company and time zone**: Enter your **Company name**, choose the office **Time zone**, and optionally upload a company logo.
+2. **Step 2 of 4 — Pay period**: Pick **Weekly**, **Every 2 weeks**, **Twice a month (1st-15th, 16th-end)**, or **Monthly** (plus a real first day of a pay period for weekly or biweekly schedules).
+3. **Step 3 of 4 — Office location and radius**: Name the office and set your <Terminology title="The map boundary checked when a staff member punches in or out" to="/docs/reference/terminology#check-in-and-access">geofence</Terminology> on the interactive map using a **Circle** radius (25 to 2,000 m) or a **Custom polygon** (3 to 50 corners).
+4. **Step 4 of 4 — Publish staff notice**: Fill in **Privacy contact**, **Timesheet contact**, optional **Alternative check-in option**, **Backup note**, and optional **Proxy or tunnel service**, review the live preview, acknowledge the legal disclaimer modal, and publish.
+
+When the wizard finishes, Clockatoo displays your staff check-in link (`/checkin`) with a **Copy link** button.
+
+## Prepare HTTPS and Add Staff
+
+1. Configure [HTTPS and reverse proxy forwarding](/docs/getting-started/configuration/#connect-a-reverse-proxy) and verify **Settings → System → Public URL** matches your HTTPS address. Camera and location capture on `/checkin` require HTTPS on phones and tablets.
+2. Open **Settings → People**, select **Add person**, and enter each employee's name, 4–8 digit PIN, optional payroll ID, and location rule (**Use office geofence**, **Custom geofence**, or **Anywhere / no geofence**).
+3. Test `/checkin` from a phone over HTTPS, or print the static QR poster / open the live `/display/qr` screen from [Shared Office Devices](/docs/features/kiosk/).
+
+Before recording real payroll hours, review [which folders to back up](/docs/getting-started/configuration/#keep-data-between-restarts).

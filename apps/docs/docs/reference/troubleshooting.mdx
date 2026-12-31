@@ -1,0 +1,115 @@
+---
+id: troubleshooting
+title: Troubleshooting
+description: Resolve common Clockatoo problems, including HTTPS camera and location blocks on /checkin, permission errors, expired setup codes, rotating QR scans, and reverse proxy headers.
+sidebar_position: 4
+keywords:
+  - clockatoo
+  - troubleshooting
+  - https
+  - camera
+  - location
+  - geofence
+  - rotating qr
+  - setup code
+tags:
+  - reference
+  - troubleshooting
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Diagnose and resolve common startup, HTTPS check-in, geofence, QR, and reverse proxy problems in Clockatoo.
+
+## Camera or Location Blocked on `/checkin` (HTTPS Required)
+
+**Symptom**: Staff see a message saying camera and/or location check-in requires HTTPS, or the browser never prompts for camera or location permission on `/checkin`.
+
+**Cause**: Web browsers only allow `getUserMedia` (camera) and `navigator.geolocation` (location) inside a secure context (`https://` or `http://localhost`). Opening `/checkin` over plain `http://` on a LAN IP address or local hostname blocks both APIs.
+
+**Solution**:
+
+- Serve Clockatoo behind an HTTPS reverse proxy (for example Caddy, Nginx, Traefik, or Cloudflare Tunnel) and set **Settings → System → Public URL** (or `PUBLIC_BASE_URL`) to your `https://` address. See [Connect a Reverse Proxy](/docs/getting-started/configuration/#connect-a-reverse-proxy).
+- Have the proxy send `X-Forwarded-Proto: https` and include the proxy's address in `TRUSTED_PROXIES`.
+- On the phone or shared tablet, confirm the address bar starts with `https://` and that browser site permissions allow **Camera** and **Location**.
+
+## Startup Stops With a Permission Error
+
+**Symptom**: Container logs print `Clockatoo cannot write to these folders: ... Check mounted folder permissions and PUID/PGID.` or SQLite reports `EACCES` / `EPERM`.
+
+**Cause**: One of the four mounted directories (`/config`, `/data/ephemeral`, `/data/backups`, `/data/held`) is read-only or sits on a filesystem that rejects ownership changes for `PUID:PGID`.
+
+**Solution**:
+
+- Mount writable host directories or named Docker volumes at all four container paths.
+- Set `PUID` and `PGID` to valid numeric IDs from `1` through `60000` on a filesystem that supports Unix ownership.
+
+## Setup Code Is Wrong or Expired
+
+**Symptom**: Creating the first administrator fails because the <Terminology title="One-time code from the container log that creates the first administrator account" to="/docs/reference/terminology#check-in-and-access">setup code</Terminology> is rejected.
+
+**Cause**: The code was mistyped, is older than 30 minutes, or the container restarted and generated a newer code.
+
+**Solution**:
+
+- Read the newest setup code from `docker logs clockatoo`.
+- If the code expired, restart the container (`docker restart clockatoo`) to generate a fresh code.
+- If you are accessing a remote server over plain HTTP before HTTPS is ready, use an SSH tunnel to `http://localhost:22606/` so sign-in stays on a local secure origin.
+
+## Rotating QR Says "Scan the Office Screen"
+
+**Symptom**: Staff opening `/checkin` see **Scan the office screen** instead of the PIN form, or their scan is rejected.
+
+**Cause**: **Rotating QR (30s)** mode is active under **Settings → Office**. Staff either opened a bookmarked `/checkin` link directly or waited more than 45 seconds (30-second rotation plus 15-second grace period) after scanning `/display/qr`.
+
+**Solution**:
+
+- Scan the live `/display/qr` screen fresh at the start of each check-in.
+- Confirm **Settings → System → Public URL** points to the exact HTTPS origin staff phones reach.
+- If your office prefers a printed wall sign instead of a live screen, switch back to **Static QR poster** under **Settings → Office**.
+
+## Remote or Off-Site Staff Are Flagged Outside the Geofence
+
+**Symptom**: A remote, field, or traveling employee gets flagged or refused for being outside the office <Terminology title="The map boundary checked when a staff member punches in or out" to="/docs/reference/terminology#check-in-and-access">geofence</Terminology>.
+
+**Cause**: By default, every employee inherits the office geofence set under **Settings → Office**.
+
+**Solution**:
+
+- Open **Settings → People**, select **Edit** next to the employee, and change their location rule from **Use office geofence** to either **Custom geofence** (draw a Circle or Polygon for their job site) or **Anywhere / no geofence** (for remote or traveling staff).
+- If an employee has an approved accommodation or device limitation, you can also set a photo or location exemption under **Settings → People** without recording medical or religious details.
+
+## Reverse Proxy Returns 403 (`same_origin_required` or `invalid_csrf`)
+
+**Symptom**: Signing in or saving settings behind a reverse proxy returns HTTP `403` with `same_origin_required` or `invalid_csrf`.
+
+**Cause**: The proxy is not forwarding the original `Host` or `X-Forwarded-Proto: https` header, `TRUSTED_PROXIES` does not include the proxy's IP/CIDR, or cookies are not being sent back over HTTPS.
+
+**Solution**:
+
+- Add the proxy's IP address or CIDR range (for example `127.0.0.1` for a proxy on the same host) to `TRUSTED_PROXIES` and restart Clockatoo.
+- Confirm the proxy forwards `Host`, `X-Forwarded-Proto`, and `X-Forwarded-For` (or `CF-Connecting-IP` when `CLIENT_IP_HEADER=cf-connecting-ip`).
+- Refresh the page to obtain a fresh `clockatoo_csrf` cookie after fixing proxy headers.
+
+## Forgot an Administrator Password
+
+**Symptom**: Nobody remembers the administrator password and no passkey is registered.
+
+**Cause**: Clockatoo stores only password hashes and cannot display existing passwords.
+
+**Solution**:
+
+- If another administrator can sign in, have them open **Settings → Users** and generate a one-time **Password link** (valid for 15 minutes).
+- If you have host access to the Docker container and no administrator can sign in, run the built-in reset CLI inside the container or restore from a known-good backup as described in [Restore a Records Backup](/docs/features/data-protection/#restore-a-records-backup).
+
+## Backup, Cleanup, or Database Check Alert in Settings → System
+
+**Symptom**: An alert banner in Clockatoo or **Settings → System** shows a warning for an overdue backup, failed cleanup, or database integrity failure.
+
+**Cause**: The backups or ephemeral mount ran out of space, lost write permissions, or a database file was copied while writes were active.
+
+**Solution**:
+
+- Check free disk space and permissions on `./config`, `./data/ephemeral`, `./data/backups`, and `./data/held`.
+- Run **Run backup now** or **Check database** from **Settings → System** after fixing storage permissions.
+- If a database integrity check fails, preserve the current files before attempting recovery and follow [Restore a Records Backup](/docs/features/data-protection/#restore-a-records-backup).

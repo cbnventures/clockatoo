@@ -1,0 +1,70 @@
+---
+id: terminology
+title: Terminology
+description: Define punch, time entry, geofence, per-person geofence, rotating QR, staff notice, retention period, legal hold, and the other terms used in the Clockatoo docs.
+sidebar_position: 3
+keywords:
+  - clockatoo
+  - glossary
+  - terminology
+  - geofence
+  - pay period
+  - staff notice
+tags:
+  - reference
+  - glossary
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Short, practical definitions for the timekeeping, payroll, check-in, data protection, and operations terms used throughout the Clockatoo documentation. Tables list the term first, also known as, then the definition.
+
+:::tip[Glossary Terms]
+Throughout the docs, you will see <Terminology title="A quick reminder, right where you read it" to="/docs/reference/terminology">highlighted terms</Terminology> with a dotted underline. Hover over any of them for a quick reminder of what they mean, or click to jump to the full definition.
+:::
+
+## Timekeeping
+
+| Term            | Also known as | Definition                                                                                                                                      |
+|-----------------|---------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| **punch**       | clock event   | One clock-in or clock-out recorded at server time. Clockatoo keeps the original punch on file even when a manager corrects payable hours later. |
+| **time entry**  | shift         | The payable time created from a pair of punches or a manager's manual entry. A manager can edit or void an entry with a written reason.         |
+| **fix request** | —             | A correction request asking a manager to adjust recorded hours.                                                                                 |
+| **review item** | flag          | An item in **Review** for a manager to resolve, such as a missing punch photo, a location outside the geofence, or a skipped staff notice.      |
+
+## Payroll
+
+| Term           | Also known as | Definition                                                                                                                         |
+|----------------|---------------|------------------------------------------------------------------------------------------------------------------------------------|
+| **workweek**   | —             | The seven-day interval used to calculate weekly overtime, configured separately from the pay period under **Settings → Rules**.    |
+| **pay period** | —             | The span of dates covered by one payroll run (weekly, every 2 weeks, twice a month, or monthly).                                   |
+| **approval**   | —             | A manager's recorded review of one person's timesheet for a pay period. Managers cannot approve their own hours.                   |
+| **lock**       | —             | Closing a pay period to further edits so payroll files stay consistent. An administrator can reopen a locked period with a reason. |
+
+## Check-In and Access
+
+| Term                    | Also known as     | Definition                                                                                                                                                                                                   |
+|-------------------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **check-in PIN**        | PIN               | A 4–8 digit PIN paired with a distinct active check-in name on `/checkin`. Different active people may share a PIN. Verified sessions stay active for 5 minutes.                                             |
+| **geofence**            | office area       | A map boundary drawn as a **Circle** (25–2,000 m radius) or **Custom polygon** (3–50 corners) that Clockatoo compares against a staff member's punch location.                                               |
+| **per-person geofence** | location rule     | A setting on each employee in **Settings → People**: **Use office geofence** (default), **Custom geofence** (individual map circle or polygon), or **Anywhere / no geofence** for remote or traveling staff. |
+| **rotating QR**         | Rotating QR (30s) | A live QR code on `/display/qr` that refreshes every 30 seconds (with a 15-second grace window, 45 seconds total) so staff must scan the office screen on each visit.                                        |
+| **display link**        | —                 | A revocable link generated in **Settings → Office** that authorizes a `/display/qr` screen with an `HttpOnly` cookie without an administrator signing in on that screen.                                     |
+| **trusted proxy**       | —                 | A reverse proxy IP address or CIDR range listed in `TRUSTED_PROXIES` so Clockatoo trusts its `X-Forwarded-Proto` and client IP headers.                                                                      |
+| **setup code**          | one-time code     | The single-use code printed in the container logs while no administrator exists. It works for 30 minutes and changes on each container restart.                                                              |
+
+## Data Protection
+
+| Term                 | Also known as  | Definition                                                                                                                                                                   |
+|----------------------|----------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **evidence**         | punch evidence | Live punch photos and exact location coordinates stored in `evidence.sqlite` separately from timesheet hours and change history.                                             |
+| **staff notice**     | —              | The published Markdown notice shown to staff before clocking in, explaining what Clockatoo collects and how long it keeps data. Each published version has a unique UUID.    |
+| **retention period** | —              | How long Clockatoo keeps punch photos, exact locations, view logs, or refused-punch logs before scheduled nightly cleanup removes them.                                      |
+| **legal hold**       | —              | A preservation hold for one person or everyone that copies covered evidence into `/data/held` and pauses automatic or manual deletion until an administrator lifts the hold. |
+
+## Operations
+
+| Term             | Also known as | Definition                                                                                                                                 |
+|------------------|---------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| **health check** | `/health`     | The unauthenticated HTTP endpoint at `GET /health` that returns `{"status":"ok"}` when the Clockatoo server is running.                    |
+| **self-test**    | `selftest.js` | A built-in container command that verifies SQLite, backups, photo processing, PDF generation, spreadsheet creation, and QR code rendering. |

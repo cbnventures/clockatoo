@@ -1,0 +1,84 @@
+---
+id: configuration
+title: Configuration
+description: Configure Clockatoo HTTPS reverse proxy forwarding, Public URL, container identity, startup environment variables, and persistent storage.
+sidebar_position: 2
+keywords:
+  - clockatoo
+  - configuration
+  - https
+  - docker compose
+  - storage
+  - proxy
+tags:
+  - getting-started
+  - configuration
+---
+
+import { Terminology } from '@cbnventures/docusaurus-preset-nova/blocks';
+
+Set deployment environment variables in your Docker Compose file or `docker run` command, then recreate the container to apply changes. Runtime settings such as **Public URL**, geofence coordinates, QR mode, and retention periods are saved in SQLite from **Settings**.
+
+## Connect a Reverse Proxy
+
+Browsers require a secure context (HTTPS, or `http://localhost` for local testing) to access a device's camera and geolocation APIs. If staff open `/checkin` over plain HTTP on a LAN IP address or non-HTTPS domain while photo or location capture is required, Clockatoo blocks capture and prompts them to use HTTPS.
+
+Put a reverse proxy (such as Caddy, Nginx, Traefik, or Cloudflare Tunnel) in front of Clockatoo to terminate HTTPS and forward requests to `http://127.0.0.1:22606`:
+
+```dotenv
+BIND_ADDRESS=127.0.0.1
+PUBLIC_BASE_URL=https://clock.example.com
+TRUSTED_PROXIES=127.0.0.1
+CLIENT_IP_HEADER=x-forwarded-for
+```
+
+Have the proxy send the original `Host`, `X-Forwarded-Proto: https`, and the client address header. Strip untrusted incoming forwarding headers at the proxy edge.
+
+| Setting                            | Default           | Behavior                                                                                                                                                                                                                                                            |
+|------------------------------------|-------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `BIND_ADDRESS`                     | `0.0.0.0`         | Accepts `0.0.0.0` (all IPv4 interfaces) or `127.0.0.1` (host only). The server port is fixed at `22606`.                                                                                                                                                            |
+| **Settings → System → Public URL** | Blank             | Sets the origin for generated check-in links, static QR posters, and live rotating QR displays. Enter an HTTP or HTTPS origin without credentials, path, query, or fragment. When blank, Clockatoo falls back to `PUBLIC_BASE_URL`, then the request origin.        |
+| `TRUSTED_PROXIES`                  | Empty             | Comma-separated <Terminology title="A proxy address or CIDR range allowed to supply forwarded client headers" to="/docs/reference/terminology#check-in-and-access">trusted proxy</Terminology> addresses or CIDR ranges. When empty, forwarded headers are ignored. |
+| `CLIENT_IP_HEADER`                 | `x-forwarded-for` | Selects `x-forwarded-for` (read right to left) or `cf-connecting-ip` for a trusted proxy that supplies that header.                                                                                                                                                 |
+| `ALLOW_INSECURE_HTTP`              | `false`           | Setting `true` allows console setup and password sign-in over plain HTTP beyond `localhost` (not recommended; browsers still require HTTPS for camera and location on `/checkin`).                                                                                  |
+
+## Choose the Image, User IDs, and Time Zone
+
+| Setting           | Default                        | Behavior                                                                                                                      |
+|-------------------|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| `CLOCKATOO_IMAGE` | `cbnventures/clockatoo:latest` | Prebuilt multi-platform Docker image pulled from Docker Hub.                                                                  |
+| `PUID`, `PGID`    | `1000`                         | Integers from `1` to `60000`. The container starts as root to prepare folder ownership, then runs the server under these IDs. |
+| `TZ`              | `UTC`                          | Container time zone, such as `America/New_York`. Set the company's time zone separately in **Settings → Office**.             |
+
+## Keep Data Between Restarts
+
+Mount four dedicated host folders (or named Docker volumes) into the container. Container startup adjusts ownership to `PUID:PGID`, so avoid sharing these folders with unrelated apps.
+
+| Host path          | Container path    | Contents and backup policy                                                                                                                                         |
+|--------------------|-------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `./config`         | `/config`         | Holds `database/records.sqlite`, `keys/`, and uploaded company logo assets under `branding/`. Back up this folder and restrict access to it.                       |
+| `./data/ephemeral` | `/data/ephemeral` | Holds `evidence.sqlite` for punch photos and exact locations. Exclude from long-term backups and snapshots so expired evidence does not survive scheduled cleanup. |
+| `./data/backups`   | `/data/backups`   | Holds nightly dated copies of `records.sqlite`. Keep a separate backup off the host.                                                                               |
+| `./data/held`      | `/data/held`      | Stores copies preserved under [legal holds](/docs/features/data-protection/#place-or-lift-a-legal-hold). Protect separately from routine evidence cleanup.         |
+
+`BACKUP_KEEP_DAYS` accepts `1` to `365` and defaults to `14`. The nightly backup job runs at 02:30 company time and keeps that many backup files.
+
+### Directory and Map Overrides
+
+The server also supports optional environment overrides:
+
+- `CLOCKATOO_CONFIG_DIRECTORY` (default `/config`), `CLOCKATOO_EPHEMERAL_DIRECTORY` (`/data/ephemeral`), `CLOCKATOO_BACKUPS_DIRECTORY` (`/data/backups`), and `CLOCKATOO_HELD_DIRECTORY` (`/data/held`). In Docker, keep the container paths at their defaults and change only the host side of each volume mount.
+- The office and per-person geofence map picker uses OpenStreetMap tiles and Nominatim address search by default. Set `CLOCKATOO_MAP_TILES_URL` or `CLOCKATOO_GEOCODER_URL` in the server environment to use a different provider.
+
+## Seed Initial Settings
+
+`SEED_FILE` defaults to blank. To pre-fill missing settings before first startup, place a JSON file at `./config/seed.json` and set `SEED_FILE=/config/seed.json`:
+
+```json
+{
+  "company_name": "Example Company",
+  "time_zone": "America/New_York"
+}
+```
+
+Clockatoo validates an existing seed file at startup and fills only missing settings. A missing file has no effect, while invalid JSON prevents startup.
