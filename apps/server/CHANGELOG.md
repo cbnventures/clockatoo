@@ -1,5 +1,11 @@
 # clockatoo-app-server
 
+## 1.0.1 - 2027-01-01
+
+### UPDATED
+- Upgraded Nova tooling and documentation preset to 0.71.1 and regenerated the publish workflow and Docker workspace manifests.
+- Refreshed documentation feature screenshots at retina resolution.
+
 ## 1.0.0 - 2026-12-31
 
 ### ADDED
